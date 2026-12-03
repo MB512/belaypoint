@@ -62,7 +62,7 @@
 <form method="post" action="/repos/rescan" class="buttons">
 <input type="hidden" name="csrf_token" value="{{$.CSRF}}"><input type="hidden" name="from" value="storage">
 <button type="submit" class="secondary" {{if .Scanning}}disabled{{end}}>{{if .Scanning}}Measuring…{{else}}Measure again{{end}}</button>
-<small class="muted">Sizes are measured in the background at start and on request.</small>
+<small class="muted">Sizes are measured in the background at start, once a day and on request.</small>
 </form>
 {{end}}
 {{template "bottom" .}}

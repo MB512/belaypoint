@@ -12,6 +12,8 @@ import (
 type Store interface {
 	SyncRepos(ctx context.Context, paths []string) error
 	SetRepoUsage(ctx context.Context, path string, u Usage, at time.Time) error
+	SetVolumeUsage(ctx context.Context, u FSUsage, at time.Time) error
+	ThinHistory(ctx context.Context, now time.Time) error
 }
 
 // Scanner runs discovery plus disk usage in the background, one scan at a
@@ -47,6 +49,22 @@ func (s *Scanner) Start(ctx context.Context) bool {
 		s.scan(ctx)
 	})
 	return true
+}
+
+// Daily starts a scan every interval until ctx ends, so the size history
+// gets a sample per day without a restart or "Measure again". Call it in
+// a goroutine and let it return before calling Wait.
+func (s *Scanner) Daily(ctx context.Context, interval time.Duration) {
+	tick := time.NewTicker(interval)
+	defer tick.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-tick.C:
+			s.Start(ctx)
+		}
+	}
 }
 
 // Wait blocks until a running scan has finished (used on shutdown, after
@@ -102,5 +120,23 @@ func (s *Scanner) scan(ctx context.Context) {
 			s.Logger.Error("repository scan", "repo", rel, "err", err)
 		}
 	}
+	s.recordVolume(ctx)
+	if err := s.Store.ThinHistory(ctx, s.Now()); err != nil && ctx.Err() == nil {
+		s.Logger.Error("repository scan: thinning size history", "err", err)
+	}
 	s.Logger.Info("repository scan: done", "took", s.Now().Sub(start).Round(time.Millisecond).String())
+}
+
+// recordVolume stores the volume's size and free space for the history.
+func (s *Scanner) recordVolume(ctx context.Context) {
+	u, err := FSStat(s.Root)
+	if err != nil || u.Total <= 0 {
+		if err != nil {
+			s.Logger.Debug("repository scan: volume usage", "err", err)
+		}
+		return
+	}
+	if err := s.Store.SetVolumeUsage(ctx, u, s.Now()); err != nil && ctx.Err() == nil {
+		s.Logger.Error("repository scan: volume usage", "err", err)
+	}
 }

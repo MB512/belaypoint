@@ -200,6 +200,26 @@ func TestSnapshotFiles(t *testing.T) {
 type memStore struct {
 	synced []string
 	usage  map[string]Usage
+	volume FSUsage
+	thins  int
+	// thinned, if set, gets a value after each scan (end of scan).
+	thinned chan struct{}
+}
+
+func (m *memStore) SetVolumeUsage(_ context.Context, u FSUsage, _ time.Time) error {
+	m.volume = u
+	return nil
+}
+
+func (m *memStore) ThinHistory(context.Context, time.Time) error {
+	m.thins++
+	if m.thinned != nil {
+		select {
+		case m.thinned <- struct{}{}:
+		default:
+		}
+	}
+	return nil
 }
 
 func (m *memStore) SyncRepos(_ context.Context, paths []string) error {
@@ -231,6 +251,27 @@ func TestScanner(t *testing.T) {
 	if st.usage["a/one"].Bytes != 13 || st.usage["b/two"].Bytes != 23 {
 		t.Errorf("usage %v", st.usage)
 	}
+	if st.volume.Total <= 0 || st.thins != 1 {
+		t.Errorf("volume %+v, thinned %d times", st.volume, st.thins)
+	}
+}
+
+func TestScannerDaily(t *testing.T) {
+	root := t.TempDir()
+	makeRepo(t, root, "a/one", 10)
+	st := &memStore{usage: map[string]Usage{}, thinned: make(chan struct{}, 1)}
+	s := &Scanner{Root: root, Store: st, Logger: discardLogger(), Now: time.Now}
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() { s.Daily(ctx, 10*time.Millisecond); close(done) }()
+	select {
+	case <-st.thinned:
+	case <-time.After(5 * time.Second):
+		t.Error("no scan started by Daily")
+	}
+	cancel()
+	<-done
+	s.Wait()
 }
 
 func TestFSStat(t *testing.T) {

@@ -107,6 +107,9 @@ func serve(ctx context.Context, getenv func(string) string, stderr io.Writer, re
 
 	scanner := &repos.Scanner{Root: cfg.ReposDir, Store: db, Logger: logger, Now: time.Now}
 	scanner.Start(ctx)
+	// Measured again once a day, for the size history on the Storage page.
+	dailyScanDone := make(chan struct{})
+	go func() { scanner.Daily(ctx, 24*time.Hour); close(dailyScanDone) }()
 
 	if n, err := db.InterruptJobs(ctx, time.Now()); err != nil {
 		logger.Error("database", "err", err)
@@ -305,6 +308,7 @@ func serve(ctx context.Context, getenv func(string) string, stderr io.Writer, re
 	if manager != nil {
 		manager.Wait()
 	}
+	<-dailyScanDone // starts no scan after this
 	scanner.Wait()
 	<-attentionDone // it reads the database, which is closed after this
 	<-heartbeatDone

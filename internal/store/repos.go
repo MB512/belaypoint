@@ -65,16 +65,28 @@ func (s *Store) SyncRepos(ctx context.Context, paths []string) error {
 var ErrNotMissing = errors.New("repository is still present")
 
 // DeleteMissingRepo forgets a repository that discovery no longer finds:
-// its row with policy, plan and flags. Only missing repositories can be
-// deleted; the job history is kept.
+// its row with policy, plan and flags, and its size history. Only missing
+// repositories can be deleted; the job history is kept.
 func (s *Store) DeleteMissingRepo(ctx context.Context, path string) error {
-	res, err := s.db.ExecContext(ctx, `DELETE FROM repos WHERE path = ? AND missing = 1`, path)
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("deleting repository %q: %w", path, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx, `DELETE FROM repos WHERE path = ? AND missing = 1`, path)
 	if err != nil {
 		return fmt.Errorf("deleting repository %q: %w", path, err)
 	}
 	if n, _ := res.RowsAffected(); n == 1 {
+		if _, err := tx.ExecContext(ctx, `DELETE FROM repo_history WHERE repo = ?`, path); err != nil {
+			return fmt.Errorf("deleting size history of %q: %w", path, err)
+		}
+		if err := tx.Commit(); err != nil {
+			return fmt.Errorf("deleting repository %q: %w", path, err)
+		}
 		return nil
 	}
+	_ = tx.Rollback()
 	var missing bool
 	err = s.db.QueryRowContext(ctx, `SELECT missing FROM repos WHERE path = ?`, path).Scan(&missing)
 	switch {
@@ -86,12 +98,31 @@ func (s *Store) DeleteMissingRepo(ctx context.Context, path string) error {
 	return fmt.Errorf("repository %q: %w", path, ErrNotMissing)
 }
 
-// SetRepoUsage stores a disk usage measurement.
+// SetRepoUsage stores a disk usage measurement as the current size and as
+// the history sample of the day of at (the last measurement of a day
+// wins).
 func (s *Store) SetRepoUsage(ctx context.Context, path string, u repos.Usage, at time.Time) error {
-	_, err := s.db.ExecContext(ctx,
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return fmt.Errorf("storing disk usage of %q: %w", path, err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	res, err := tx.ExecContext(ctx,
 		`UPDATE repos SET usage_bytes = ?, usage_files = ?, usage_time = ? WHERE path = ?`,
 		u.Bytes, u.Files, at.UnixMilli(), path)
 	if err != nil {
+		return fmt.Errorf("storing disk usage of %q: %w", path, err)
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return nil // unknown repository: no history either
+	}
+	if _, err := tx.ExecContext(ctx,
+		`INSERT INTO repo_history (repo, day, bytes) VALUES (?, ?, ?)
+		 ON CONFLICT (repo, day) DO UPDATE SET bytes = excluded.bytes`,
+		path, Day(at), u.Bytes); err != nil {
+		return fmt.Errorf("storing size history of %q: %w", path, err)
+	}
+	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("storing disk usage of %q: %w", path, err)
 	}
 	return nil

@@ -244,8 +244,9 @@ schedule are deleted, the job history stays, and nothing below the
 repository root is touched. It is refused while the repository is present
 or its directory exists again (rescan instead); found again later, it
 starts as a new repository.
-Discovery runs at startup and on "Rescan", in the background, followed by the
-disk usage walk of each repository (stored in the database). Before a
+Discovery runs at startup, every 24 hours and on "Rescan", in the
+background, followed by the disk usage walk of each repository (stored in
+the database) and a statfs of the volume. Before a
 repository directory is used, its path is checked again component by
 component: no symlink, no `..`, no hidden component.
 
@@ -308,6 +309,17 @@ size, scaled to the largest, and a collapsed details table (files, measured).
 - If the backups are larger than the volume's used space (quota, other
   file system reporting), the whole is at least the backups, so the bar
   never exceeds 100 %.
+
+### Size history
+
+Every measurement also writes the day's sample of each repository and of
+the volume (#9), so the daily scan builds a history without user action.
+After each scan the history is thinned: samples older than 90 days are
+reduced to the last one per 7-day bucket, older than two years to the last
+one per 30-day bucket (fixed buckets `day / 7` and `day / 30`, so thinning
+is idempotent). That is about 150 rows per repository for the first two
+years and 12 per year after. Removing a missing repository from
+BelayPoint removes its history.
 
 ## Users (`.htpasswd`)
 
@@ -597,6 +609,8 @@ until pings work again, and retried at the next check.
 | `meta` | schema version |
 | `repos` | path (PK), discovered/missing, retention policy (JSON), schedule, step switches, `check_subset_n`, `check_subset_t`, cached snapshot count and newest snapshot, `archived`, `owner_key` |
 | `jobs` | id, repo path, type, trigger (manual/schedule), state, started, finished, exit code, summary (JSON) |
+| `repo_history` | size history (#9): repo path, day (days since 1970-01-01 UTC), bytes; one sample per repository and day, the day's last measurement wins |
+| `volume_history` | day, total, used and available bytes of the volume holding `/repos` |
 | `audit` | time, event, details (login, failed login, seal/unseal, user changes, job starts, settings changes) |
 
 No secrets in the database.
