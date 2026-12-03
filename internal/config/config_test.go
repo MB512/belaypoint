@@ -29,6 +29,9 @@ func TestLoadDefaults(t *testing.T) {
 	if c.MaxJobs != 1 || c.LockWait != 30*time.Minute || c.SessionTTL != 8*time.Hour {
 		t.Errorf("unexpected defaults: %+v", c)
 	}
+	if c.HealthchecksURL != "" || c.HealthchecksInterval != 5*time.Minute {
+		t.Errorf("healthchecks defaults: %q %s", c.HealthchecksURL, c.HealthchecksInterval)
+	}
 	if c.Location != time.UTC || c.LogLevel != slog.LevelInfo {
 		t.Errorf("unexpected defaults: %+v", c)
 	}
@@ -48,6 +51,8 @@ func TestLoadValues(t *testing.T) {
 		EnvNotifyToken:     "tk_abc123",
 		EnvSessionTTL:      "30m",
 		EnvJobLogRetention: "0",
+		EnvHCURL:           "https://hc-ping.com/0123-abcd",
+		EnvHCInterval:      "2m",
 	}))
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +71,9 @@ func TestLoadValues(t *testing.T) {
 	}
 	if c.NotifyURL != "https://ntfy.sh/topic" || c.NotifyToken != "tk_abc123" {
 		t.Errorf("notify: %q %q", c.NotifyURL, c.NotifyToken)
+	}
+	if c.HealthchecksURL != "https://hc-ping.com/0123-abcd" || c.HealthchecksInterval != 2*time.Minute {
+		t.Errorf("healthchecks: %q %s", c.HealthchecksURL, c.HealthchecksInterval)
 	}
 	if c.MaxJobs != 2 || c.LockWait != time.Hour || c.LogLevel != slog.LevelDebug || c.Location.String() != "Europe/Berlin" {
 		t.Errorf("values: %+v", c)
@@ -89,6 +97,8 @@ func TestLoadErrors(t *testing.T) {
 		{"session too short", EnvSessionTTL, "1m"},
 		{"notify scheme", EnvNotifyURL, "ftp://example.org"},
 		{"notify token without URL", EnvNotifyToken, "tk_abc"},
+		{"healthchecks scheme", EnvHCURL, "hc-ping.com/uuid"},
+		{"healthchecks interval without URL", EnvHCInterval, "5m"},
 		{"log level", EnvLogLevel, "loud"},
 		{"tz", EnvTZ, "Mars/Olympus"},
 		{"relative repos", EnvReposDir, "repos"},

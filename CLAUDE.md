@@ -76,6 +76,7 @@ internal/restic/    Runner interface + CLI implementation, JSON parsing
 internal/jobs/      job types, queue, per-repo exclusivity, logs
 internal/scheduler/ cron -> jobs, skipped-while-sealed tracking
 internal/notify/    webhook (ntfy-compatible) notifications
+internal/heartbeat/ healthchecks.io pings while unsealed
 internal/store/     SQLite access, migrations (embed)
 internal/web/       handlers, templates, static assets
 docs/               architecture, security

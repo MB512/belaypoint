@@ -31,6 +31,7 @@ import (
 	"github.com/MB512/belaypoint/internal/auth"
 	"github.com/MB512/belaypoint/internal/buildinfo"
 	"github.com/MB512/belaypoint/internal/config"
+	"github.com/MB512/belaypoint/internal/heartbeat"
 	"github.com/MB512/belaypoint/internal/htpasswd"
 	"github.com/MB512/belaypoint/internal/jobs"
 	"github.com/MB512/belaypoint/internal/netguard"
@@ -149,6 +150,18 @@ func serve(ctx context.Context, getenv func(string) string, stderr io.Writer, re
 			Title: "BelayPoint started and is sealed",
 			Body:  "Scheduled maintenance is skipped until someone logs in (version " + buildinfo.Version + ").",
 		})
+	}
+
+	// healthchecks.io pings, only while unsealed: a missing ping means
+	// BelayPoint is down or sealed and scheduled maintenance does not run.
+	heartbeatDone := make(chan struct{})
+	if cfg.HealthchecksURL != "" {
+		pinger := heartbeat.New(cfg.HealthchecksURL, cfg.HealthchecksInterval,
+			"BelayPoint "+buildinfo.Version+" is unsealed", vlt, logger, time.Now)
+		go func() { pinger.Run(ctx); close(heartbeatDone) }()
+		logger.Info("healthchecks: on, pinging while unsealed", "interval", cfg.HealthchecksInterval)
+	} else {
+		close(heartbeatDone)
 	}
 
 	// Without restic, passwords cannot be checked and no jobs run; the
@@ -294,6 +307,7 @@ func serve(ctx context.Context, getenv func(string) string, stderr io.Writer, re
 	}
 	scanner.Wait()
 	<-attentionDone // it reads the database, which is closed after this
+	<-heartbeatDone
 	logger.Info("stopped")
 	return 0
 }

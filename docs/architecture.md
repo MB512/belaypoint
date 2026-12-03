@@ -106,6 +106,8 @@ networks:
 | `BELAYPOINT_SESSION_TTL` | session lifetime, default `8h` |
 | `BELAYPOINT_NOTIFY_URL` | ntfy topic URL for notifications (http(s), e.g. `https://ntfy.sh/your-secret-topic`); empty disables them |
 | `BELAYPOINT_NOTIFY_TOKEN` | optional ntfy access token, sent as `Authorization: Bearer`; only together with the URL |
+| `BELAYPOINT_HEALTHCHECKS_URL` | healthchecks.io ping URL (http(s), e.g. `https://hc-ping.com/<uuid>`); pinged only while unsealed, see "Healthchecks"; empty disables it |
+| `BELAYPOINT_HEALTHCHECKS_INTERVAL` | time between pings, default `5m`, at least `1m`; only together with the URL |
 | `BELAYPOINT_JOB_LOG_RETENTION` | delete job logs older than this (Go duration), default `2160h` (90 days) |
 | `BELAYPOINT_LOG_LEVEL` | `debug`, `info`, `warn`, `error` |
 | `TZ` | time zone of schedules and of all times in the UI; an unknown zone is a configuration error |
@@ -573,6 +575,20 @@ later. The Settings page shows the webhook's scheme and host only, whether
 a token is set, the switches and a "Send test notification" button.
 Messages contain repository names, counts, sizes and error texts; no
 passwords.
+
+## Healthchecks
+
+With `BELAYPOINT_HEALTHCHECKS_URL` set, `internal/heartbeat` posts to that
+URL (healthchecks.io or anything that accepts the same pings, e.g. a
+self-hosted Healthchecks) **only while the vault is unsealed**: at once
+after an unseal (the state is checked every 30 s) and then every
+`BELAYPOINT_HEALTHCHECKS_INTERVAL`. The body is "BelayPoint <version> is
+unsealed". While sealed nothing is sent, so the check goes down when
+BelayPoint is stopped, unreachable from the internet or sealed after a
+restart: all cases in which scheduled maintenance does not run. Set the
+check's period to the interval and its grace time to cover a restart
+until someone logs in. A failed ping is logged once (without the URL)
+until pings work again, and retried at the next check.
 
 ## Data model (SQLite)
 

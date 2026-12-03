@@ -44,7 +44,11 @@ type Config struct {
 	NotifyURL string
 	// NotifyToken is an optional ntfy access token (Authorization: Bearer).
 	NotifyToken string
-	LogLevel    slog.Level
+	// HealthchecksURL is the healthchecks.io ping URL; empty disables pings.
+	HealthchecksURL string
+	// HealthchecksInterval is the time between pings while unsealed.
+	HealthchecksInterval time.Duration
+	LogLevel             slog.Level
 	// Location is the time zone of schedules and of times in the UI (TZ).
 	Location *time.Location
 }
@@ -64,6 +68,8 @@ const (
 	EnvNotifyURL       = "BELAYPOINT_NOTIFY_URL"
 	EnvNotifyToken     = "BELAYPOINT_NOTIFY_TOKEN" //nolint:gosec // G101: variable name, not a credential
 	EnvJobLogRetention = "BELAYPOINT_JOB_LOG_RETENTION"
+	EnvHCURL           = "BELAYPOINT_HEALTHCHECKS_URL"
+	EnvHCInterval      = "BELAYPOINT_HEALTHCHECKS_INTERVAL"
 	EnvLogLevel        = "BELAYPOINT_LOG_LEVEL"
 	EnvTZ              = "TZ"
 )
@@ -159,6 +165,20 @@ func Load(getenv func(string) string) (Config, error) {
 		default:
 			c.NotifyToken = v
 		}
+	}
+
+	if v := strings.TrimSpace(getenv(EnvHCURL)); v != "" {
+		u, err := url.Parse(v)
+		if err != nil || (u.Scheme != "https" && u.Scheme != "http") || u.Host == "" {
+			fail(EnvHCURL, errors.New("must be an http(s) URL"))
+		} else {
+			c.HealthchecksURL = v
+		}
+	}
+	if v := strings.TrimSpace(getenv(EnvHCInterval)); v != "" && c.HealthchecksURL == "" {
+		fail(EnvHCInterval, errors.New("set without "+EnvHCURL))
+	} else if c.HealthchecksInterval, err = durationVar(v, 5*time.Minute, time.Minute); err != nil {
+		fail(EnvHCInterval, err)
 	}
 
 	if v := strings.TrimSpace(getenv(EnvLogLevel)); v != "" {

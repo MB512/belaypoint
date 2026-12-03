@@ -48,6 +48,8 @@ services:
       BELAYPOINT_LAN_ADDRESS: "192.168.1.10/24"
       BELAYPOINT_HOSTNAMES: "nas.fritz.box"
       TZ: Europe/Berlin
+      # Optional: healthchecks.io ping, sent only while unsealed.
+      # BELAYPOINT_HEALTHCHECKS_URL: "https://hc-ping.com/your-check-uuid"
     volumes:
       - /volume1/restic:/repos
       - ./belaypoint:/config

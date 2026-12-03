@@ -112,6 +112,9 @@ therefore the unsealed secrets; nothing in a container prevents that.
     `Authorization` header; neither the token nor the URL's path (the
     topic) appears in the UI, logs or audit entries. Messages carry
     repository names, counts, sizes and error texts, never passwords.
+    The healthchecks ping URL is handled the same way: it comes from the
+    environment, its path (the check's UUID) never appears in the UI or
+    logs, and the ping carries only the version.
 
 ## Reporting vulnerabilities
 
