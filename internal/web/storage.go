@@ -5,8 +5,10 @@ import (
 	"net/http"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/MB512/belaypoint/internal/store"
 )
 
 // maxUserSlots is the number of categorical colours (series-1..8 in
@@ -34,6 +36,11 @@ type storageData struct {
 	Unmeasured int
 	Backups    string
 	Scanning   bool
+	// Growth is the size history part; nil without a history store.
+	Growth *growthData
+
+	// classes maps each user to its colour class.
+	classes map[string]string
 }
 
 // storagePart is one block of the segmented bar. X and W are the block's
@@ -52,6 +59,8 @@ type storageRepo struct {
 	Path, Owner, Size, Share, Files, Measured string
 	Class                                     string
 	W                                         string // bar length in percent of the largest repository
+	// Short and Long are the growth over 30 days and 12 months.
+	Short, Long change
 }
 
 func (s *server) storagePage(w http.ResponseWriter, r *http.Request) {
@@ -76,6 +85,19 @@ func (s *server) storagePage(w http.ResponseWriter, r *http.Request) {
 	}
 	d := storage(rows, s.disk())
 	d.Scanning = s.Scanner.Scanning()
+	if s.History != nil {
+		now := time.Now()
+		hist, err := s.History.RepoHistory(r.Context(), historyFrom(now))
+		var vol []store.VolumeSample
+		if err == nil {
+			vol, err = s.History.VolumeHistory(r.Context(), historyFrom(now))
+		}
+		if err != nil {
+			s.Logger.Error("reading size history", "err", err)
+		} else {
+			addGrowth(d, hist, vol, store.Day(now))
+		}
+	}
 	s.render(w, http.StatusOK, "storage.html", page{
 		Title: "Storage", CSRF: sessionFrom(r.Context()).CSRF, Storage: d,
 	})
@@ -86,12 +108,12 @@ func (s *server) storagePage(w http.ResponseWriter, r *http.Request) {
 // numbers directly.
 func storage(rows []repoRow, vol *diskData) *storageData {
 	owners, total := summarize(rows)
-	d := &storageData{Volume: vol, Unmeasured: total.Unmeasured, Backups: total.Size}
+	d := &storageData{Volume: vol, Unmeasured: total.Unmeasured, Backups: total.Size, classes: map[string]string{}}
 
 	// Colours follow the user, never the rank: users get their slot in
 	// alphabetical order, so a growing user keeps its colour.
 	slices.SortFunc(owners, func(a, b ownerRow) int { return cmp.Compare(a.Name, b.Name) })
-	class := map[string]string{}
+	class := d.classes
 	var rest ownerRow
 	for i, o := range owners {
 		if i < maxUserSlots {

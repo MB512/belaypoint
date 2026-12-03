@@ -150,6 +150,23 @@ svg.seg text { font-size: .8rem; font-weight: 600; fill: var(--ink-dark); }
 svg.seg .series-1 text, svg.seg .series-6 text, svg.seg .series-7 text, svg.seg .other-users text { fill: var(--ink-light); }
 svg.seg .free text { fill: var(--fg); }
 svg.seg g:hover rect { opacity: .85; }
+/* Line charts: the SVG is stretched to the width, lines keep 2px
+   (vector-effect); axis labels are HTML beside and below it. */
+figure.linechart { display: grid; grid-template-columns: max-content 1fr; gap: 0 .5rem; margin: .5rem 0 1rem; }
+figure.linechart .ylabels { display: flex; flex-direction: column; justify-content: space-between; height: 160px; font-size: .8rem; color: var(--muted); text-align: right; }
+figure.linechart .xlabels { grid-column: 2; display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+svg.line { display: block; overflow: visible; }
+svg.line .grid { stroke: var(--line); stroke-width: 1px; }
+svg.line polyline, .key line { fill: none; stroke-width: 2px; stroke-linejoin: round; }
+svg.line polyline:hover { stroke-width: 4px; }
+svg.line .series-1 { stroke: var(--series-1); } svg.line .series-2 { stroke: var(--series-2); }
+svg.line .series-3 { stroke: var(--series-3); } svg.line .series-4 { stroke: var(--series-4); }
+svg.line .series-5 { stroke: var(--series-5); } svg.line .series-6 { stroke: var(--series-6); }
+svg.line .series-7 { stroke: var(--series-7); } svg.line .series-8 { stroke: var(--series-8); }
+svg.line .other-users { stroke: var(--other-users); }
+svg .used { stroke: var(--accent); }
+svg .total { stroke: var(--other-data); stroke-dasharray: 6 4; }
+.key svg { vertical-align: middle; }
 table.legend { width: auto; background: none; }
 table.legend td, table.legend th { padding: .2rem .75rem .2rem 0; border: 0; }
 td.swatch { width: 1rem; }

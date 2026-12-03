@@ -255,6 +255,7 @@ func serve(ctx context.Context, getenv func(string) string, stderr io.Writer, re
 		Policies:       db,
 		Plans:          db,
 		Flags:          db,
+		History:        db,
 		Schedule:       schedule,
 		ReposDir:       cfg.ReposDir,
 		Location:       cfg.Location,

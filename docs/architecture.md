@@ -310,6 +310,27 @@ size, scaled to the largest, and a collapsed details table (files, measured).
   file system reporting), the whole is at least the backups, so the bar
   never exceeds 100 %.
 
+From the size history (see "Size history") the page also shows (#9):
+
+- **Volume trend**: used space and volume size over the last 12 months
+  (or since the history starts) as a line chart, and a forecast: the
+  Theil-Sen slope (median of the slopes between all pairs of samples) of
+  the used space over the last 180 days. Over that window it is the net
+  growth with the prunes included, and single outliers or where the window
+  starts in the saw-tooth of the prunes barely move it, unlike a least
+  squares fit. The text gives the growth per month and when, at that rate,
+  90 % (the red threshold) and 100 % are reached; it needs 14 days of
+  history and calls less than 1 MiB a day "not growing".
+- **Growth per user**: one line per user (same colours as the bar, users
+  without a slot as "other users") and a table with size and change over
+  30 days and 12 months; the details table has the same columns per
+  repository. A user's value on a day is the sum of each repository's
+  newest sample up to that day. With a shorter history the change since
+  its first sample is shown, with that date.
+- Charts are SVG polylines in a stretched `viewBox` with
+  `vector-effect="non-scaling-stroke"`; axis labels are HTML next to the
+  SVG, so text is not distorted. History days are UTC days.
+
 ### Size history
 
 Every measurement also writes the day's sample of each repository and of

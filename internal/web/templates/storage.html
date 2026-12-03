@@ -30,6 +30,38 @@
 </section>
 {{end}}
 
+{{with .Growth}}
+{{if or .Volume .Forecast}}
+<section class="chart" aria-label="Volume trend">
+<h2>Volume trend</h2>
+{{with .Forecast}}<p>{{.}}</p>{{end}}
+{{with .Volume}}{{template "linechart" .}}
+<p class="muted key"><svg width="24" height="12" aria-hidden="true"><line class="used" x1="0" y1="6" x2="24" y2="6"></line></svg> used
+<svg width="24" height="12" aria-hidden="true"><line class="total" x1="0" y1="6" x2="24" y2="6"></line></svg> volume size</p>{{end}}
+</section>
+{{end}}
+{{if .Rows}}
+<section class="chart" aria-label="Growth per user">
+<h2>Growth per user</h2>
+{{with .Users}}{{template "linechart" .}}{{else}}<p class="muted">The chart starts once there are samples of two days.</p>{{end}}
+<table class="legend">
+<thead><tr><th></th><th>User</th><th class="num">Size</th><th class="num">30 days</th><th class="num">12 months</th></tr></thead>
+<tbody>
+{{range .Rows}}<tr>
+<td class="swatch"><svg width="12" height="12" aria-hidden="true"><rect class="{{.Class}}" width="12" height="12" rx="3"></rect></svg></td>
+<td>{{.Name}}</td>
+<td class="num nowrap">{{.Size}}</td>
+<td class="num nowrap">{{template "change" .Short}}</td>
+<td class="num nowrap">{{template "change" .Long}}</td>
+</tr>
+{{end}}
+</tbody>
+</table>
+<p class="muted">{{with .FirstDay}}History since {{.}}, measured once a day. {{end}}The sizes are on disk, so a prune shows as a drop.</p>
+</section>
+{{end}}
+{{end}}
+
 {{if .Repos}}
 <section class="chart" aria-label="Repositories by size">
 <h2>Repositories by size</h2>
@@ -48,9 +80,9 @@
 <details>
 <summary>Details</summary>
 <table>
-<thead><tr><th>Repository</th><th>User</th><th class="num">Size</th><th class="num">Share</th><th class="num">Files</th><th>Measured</th></tr></thead>
+<thead><tr><th>Repository</th><th>User</th><th class="num">Size</th><th class="num">Share</th>{{if $.Storage.Growth}}<th class="num">30 days</th><th class="num">12 months</th>{{end}}<th class="num">Files</th><th>Measured</th></tr></thead>
 <tbody>
-{{range .Repos}}<tr><td><code>{{.Path}}</code></td><td>{{.Owner}}</td><td class="num nowrap">{{.Size}}</td><td class="num nowrap">{{.Share}}</td><td class="num">{{.Files}}</td><td class="nowrap">{{.Measured}}</td></tr>
+{{range .Repos}}<tr><td><code>{{.Path}}</code></td><td>{{.Owner}}</td><td class="num nowrap">{{.Size}}</td><td class="num nowrap">{{.Share}}</td>{{if $.Storage.Growth}}<td class="num nowrap">{{template "change" .Short}}</td><td class="num nowrap">{{template "change" .Long}}</td>{{end}}<td class="num">{{.Files}}</td><td class="nowrap">{{.Measured}}</td></tr>
 {{end}}
 </tbody>
 </table>
@@ -66,3 +98,16 @@
 </form>
 {{end}}
 {{template "bottom" .}}
+
+{{define "linechart"}}<figure class="linechart">
+<div class="ylabels" aria-hidden="true"><span>{{.Max}}</span><span>{{.Mid}}</span><span>0</span></div>
+<svg class="line" viewBox="0 0 1000 200" preserveAspectRatio="none" width="100%" height="160" role="img" aria-label="{{range $i, $l := .Lines}}{{if $i}}, {{end}}{{.Name}} {{.Last}}{{end}} ({{.Start}} to {{.End}})">
+<line class="grid" x1="0" y1="0" x2="1000" y2="0" vector-effect="non-scaling-stroke"></line>
+<line class="grid" x1="0" y1="100" x2="1000" y2="100" vector-effect="non-scaling-stroke"></line>
+<line class="grid" x1="0" y1="200" x2="1000" y2="200" vector-effect="non-scaling-stroke"></line>
+{{range .Lines}}<polyline class="{{.Class}}" points="{{.Points}}" vector-effect="non-scaling-stroke"><title>{{.Name}}: {{.Last}}</title></polyline>
+{{end}}</svg>
+<div class="xlabels" aria-hidden="true"><span>{{.Start}}</span><span>{{.End}}</span></div>
+</figure>{{end}}
+
+{{define "change"}}{{if .Text}}{{.Text}}{{with .Since}} <small class="muted">since {{.}}</small>{{end}}{{else}}<span class="muted">–</span>{{end}}{{end}}

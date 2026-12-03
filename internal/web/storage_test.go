@@ -11,7 +11,7 @@ import (
 )
 
 func TestStorage(t *testing.T) {
-	const gib = int64(1) << 30
+
 	repo := func(path string, size int64) repoRow {
 		r := repoRow{Path: path, Owner: repos.Owner(path), Bytes: size, Files: 1}
 		if size >= 0 {

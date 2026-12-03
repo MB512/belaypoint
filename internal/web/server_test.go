@@ -298,6 +298,7 @@ func newEnv(t *testing.T, caPEM []byte, initialized bool) *testEnv {
 		Policies:      db,
 		Plans:         db,
 		Flags:         db,
+		History:       db,
 		Notifier:      e.notifier,
 		Settings:      db,
 		Schedule:      e.schedule,

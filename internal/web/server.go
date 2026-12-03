@@ -106,6 +106,9 @@ type Options struct {
 	// Flags stores the per-repository marks (archive, owner keeps the
 	// password).
 	Flags RepoFlags
+	// History is the size history for the Storage page; nil leaves that
+	// part out.
+	History History
 	// Notifier sends notifications; Settings keeps their switches and the
 	// last notified "Needs attention" state. Both may be nil.
 	Notifier Notifications
