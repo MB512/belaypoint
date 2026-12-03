@@ -119,7 +119,7 @@ func (s *Store) SetRepoUsage(ctx context.Context, path string, u repos.Usage, at
 	if _, err := tx.ExecContext(ctx,
 		`INSERT INTO repo_history (repo, day, bytes) VALUES (?, ?, ?)
 		 ON CONFLICT (repo, day) DO UPDATE SET bytes = excluded.bytes`,
-		path, Day(at), u.Bytes); err != nil {
+		path, s.day(at), u.Bytes); err != nil {
 		return fmt.Errorf("storing size history of %q: %w", path, err)
 	}
 	if err := tx.Commit(); err != nil {

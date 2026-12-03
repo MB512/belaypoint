@@ -28,16 +28,19 @@ var migrationFS embed.FS
 type Store struct {
 	db  *sql.DB
 	now func() time.Time
+	// loc is the time zone (TZ) whose calendar days the size history uses.
+	loc *time.Location
 }
 
 // Open opens (creating if needed) the database at file and applies
 // pending migrations. A database with a newer schema than this binary
-// knows is refused, so a downgrade cannot damage it.
-func Open(ctx context.Context, file string) (*Store, error) {
-	return open(ctx, file, migrationFS, time.Now)
+// knows is refused, so a downgrade cannot damage it. loc is the time zone
+// of the size history's days (TZ).
+func Open(ctx context.Context, file string, loc *time.Location) (*Store, error) {
+	return open(ctx, file, migrationFS, time.Now, loc)
 }
 
-func open(ctx context.Context, file string, migrations fs.FS, now func() time.Time) (*Store, error) {
+func open(ctx context.Context, file string, migrations fs.FS, now func() time.Time, loc *time.Location) (*Store, error) {
 	// WAL lets readers run while a write is in progress; busy_timeout
 	// waits for a lock instead of failing at once.
 	dsn := "file:" + file + "?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=foreign_keys(1)&_pragma=synchronous(NORMAL)"
@@ -48,7 +51,7 @@ func open(ctx context.Context, file string, migrations fs.FS, now func() time.Ti
 	// One connection: SQLite allows one writer anyway, and the load here
 	// is tiny. This avoids SQLITE_BUSY between our own connections.
 	db.SetMaxOpenConns(1)
-	s := &Store{db: db, now: now}
+	s := &Store{db: db, now: now, loc: loc}
 	if err := s.migrate(ctx, migrations); err != nil {
 		_ = db.Close()
 		return nil, err

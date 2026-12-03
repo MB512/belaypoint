@@ -329,7 +329,7 @@ From the size history (see "Size history") the page also shows (#9):
   its first sample is shown, with that date.
 - Charts are SVG polylines in a stretched `viewBox` with
   `vector-effect="non-scaling-stroke"`; axis labels are HTML next to the
-  SVG, so text is not distorted. History days are UTC days.
+  SVG, so text is not distorted. History days are calendar days in `TZ`.
 
 ### Size history
 
@@ -630,7 +630,7 @@ until pings work again, and retried at the next check.
 | `meta` | schema version |
 | `repos` | path (PK), discovered/missing, retention policy (JSON), schedule, step switches, `check_subset_n`, `check_subset_t`, cached snapshot count and newest snapshot, `archived`, `owner_key` |
 | `jobs` | id, repo path, type, trigger (manual/schedule), state, started, finished, exit code, summary (JSON) |
-| `repo_history` | size history (#9): repo path, day (days since 1970-01-01 UTC), bytes; one sample per repository and day, the day's last measurement wins |
+| `repo_history` | size history (#9): repo path, day (calendar date in `TZ`, as days since 1970-01-01), bytes; one sample per repository and day, the day's last measurement wins |
 | `volume_history` | day, total, used and available bytes of the volume holding `/repos` |
 | `audit` | time, event, details (login, failed login, seal/unseal, user changes, job starts, settings changes) |
 

@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -114,5 +115,34 @@ func TestThinHistory(t *testing.T) {
 	}
 	if samples[len(samples)-1].Day != today {
 		t.Error("newest sample removed")
+	}
+}
+
+// History days are calendar days in the store's time zone (TZ), not UTC
+// days: 00:30 in Berlin is still the previous day in UTC.
+func TestHistoryLocalDay(t *testing.T) {
+	ctx := context.Background()
+	berlin, err := time.LoadLocation("Europe/Berlin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := Open(ctx, filepath.Join(t.TempDir(), "belaypoint.db"), berlin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = s.Close() })
+	_ = s.SyncRepos(ctx, []string{"a/one"})
+	late := time.Date(2026, 3, 1, 23, 30, 0, 0, berlin) // 22:30 UTC, same day
+	early := late.Add(time.Hour)                        // 00:30 on 2 March, 23:30 UTC on 1 March
+	_ = s.SetRepoUsage(ctx, "a/one", repos.Usage{Bytes: 1}, late.UTC())
+	_ = s.SetRepoUsage(ctx, "a/one", repos.Usage{Bytes: 2}, early.UTC())
+	_ = s.SetVolumeUsage(ctx, repos.FSUsage{Total: 10}, early.UTC())
+	h, _ := s.RepoHistory(ctx, 0)
+	if got := h["a/one"]; len(got) != 2 || DayTime(got[0].Day).Format("2006-01-02") != "2026-03-01" ||
+		DayTime(got[1].Day).Format("2006-01-02") != "2026-03-02" {
+		t.Errorf("days %v", got)
+	}
+	if vol, _ := s.VolumeHistory(ctx, 0); len(vol) != 1 || DayTime(vol[0].Day).Format("2006-01-02") != "2026-03-02" {
+		t.Errorf("volume days %v", vol)
 	}
 }

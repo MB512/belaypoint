@@ -91,7 +91,7 @@ func serve(ctx context.Context, getenv func(string) string, stderr io.Writer, re
 		logger.Error("config directory", "err", err)
 		return 1
 	}
-	db, err := store.Open(ctx, filepath.Join(cfg.ConfigDir, "belaypoint.db"))
+	db, err := store.Open(ctx, filepath.Join(cfg.ConfigDir, "belaypoint.db"), cfg.Location)
 	if err != nil {
 		logger.Error("database", "err", err)
 		return 1

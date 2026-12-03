@@ -264,7 +264,7 @@ const testSetupCode = "ABCD-EFGH-JKMN-PQRS"
 
 func newEnv(t *testing.T, caPEM []byte, initialized bool) *testEnv {
 	t.Helper()
-	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "test.db"))
+	db, err := store.Open(context.Background(), filepath.Join(t.TempDir(), "test.db"), time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}

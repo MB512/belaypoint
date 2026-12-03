@@ -12,7 +12,7 @@ import (
 func openTest(t *testing.T) (*Store, string) {
 	t.Helper()
 	file := filepath.Join(t.TempDir(), "belaypoint.db")
-	s, err := Open(context.Background(), file)
+	s, err := Open(context.Background(), file, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,7 +29,7 @@ func TestMigrationsApplyOnceAndPersist(t *testing.T) {
 	_ = s.Close()
 
 	// Reopening runs no migration again (it would fail: table exists).
-	s2, err := Open(ctx, file)
+	s2, err := Open(ctx, file, time.UTC)
 	if err != nil {
 		t.Fatalf("reopen: %v", err)
 	}
@@ -55,7 +55,7 @@ func TestNewerSchemaRefused(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = s.Close()
-	if _, err := Open(ctx, file); err == nil || !strings.Contains(err.Error(), "newer") {
+	if _, err := Open(ctx, file, time.UTC); err == nil || !strings.Contains(err.Error(), "newer") {
 		t.Errorf("Open with newer schema: %v", err)
 	}
 }
@@ -67,11 +67,11 @@ func TestMigrationFailureRollsBack(t *testing.T) {
 		"migrations/0001_ok.sql":  {Data: []byte(`CREATE TABLE a (x INTEGER);`)},
 		"migrations/0002_bad.sql": {Data: []byte(`CREATE TABLE b (x INTEGER); THIS IS NOT SQL;`)},
 	}
-	if _, err := open(ctx, file, fsys, time.Now); err == nil {
+	if _, err := open(ctx, file, fsys, time.Now, time.UTC); err == nil {
 		t.Fatal("bad migration succeeded")
 	}
 	delete(fsys, "migrations/0002_bad.sql")
-	s, err := open(ctx, file, fsys, time.Now)
+	s, err := open(ctx, file, fsys, time.Now, time.UTC)
 	if err != nil {
 		t.Fatal(err)
 	}

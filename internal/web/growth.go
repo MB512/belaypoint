@@ -80,7 +80,7 @@ type growthData struct {
 	FirstDay string
 }
 
-// day formats a history day (UTC: history days are UTC days).
+// dayText formats a history day (a local calendar date).
 func dayText(d int64) string { return store.DayTime(d).Format("2006-01-02") }
 
 // valueAt returns the newest sample at or before day (samples are sorted).
@@ -375,7 +375,8 @@ func count(n int, unit string) string {
 
 // historyFrom is the first day the Storage page reads: the charts' year
 // plus a margin, so the value at the start of the year is found although
-// samples of that age are thinned to one per week or month.
+// samples of that age are thinned to one per week or month. now must be
+// in the time zone of the history (TZ).
 func historyFrom(now time.Time) int64 { return store.Day(now) - chartDays - 31 }
 
 // addGrowth fills the history part of the Storage page: d is the page

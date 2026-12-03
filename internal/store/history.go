@@ -17,11 +17,20 @@ const (
 	HistoryWeeklyFor = 2 * 365 * 24 * time.Hour
 )
 
-// Day returns the history day of t: days since 1970-01-01 UTC.
-func Day(t time.Time) int64 { return t.Unix() / 86400 }
+// Day returns the history day of t: its calendar date in t's time zone,
+// counted in days since 1970-01-01. The store converts to its time zone
+// (TZ) first, so a day is the admin's local day, not a UTC day.
+func Day(t time.Time) int64 {
+	y, m, d := t.Date()
+	return time.Date(y, m, d, 0, 0, 0, 0, time.UTC).Unix() / 86400
+}
 
-// DayTime returns the start (UTC) of a history day.
+// DayTime returns a history day as a date (midnight, in UTC only so that
+// the calendar date is kept; format it, do not convert it).
 func DayTime(day int64) time.Time { return time.Unix(day*86400, 0).UTC() }
+
+// day is the history day of t in the store's time zone.
+func (s *Store) day(t time.Time) int64 { return Day(t.In(s.loc)) }
 
 // Sample is one point of a size history.
 type Sample struct {
@@ -41,7 +50,7 @@ func (s *Store) SetVolumeUsage(ctx context.Context, u repos.FSUsage, at time.Tim
 	_, err := s.db.ExecContext(ctx,
 		`INSERT INTO volume_history (day, total, used, avail) VALUES (?, ?, ?, ?)
 		 ON CONFLICT (day) DO UPDATE SET total = excluded.total, used = excluded.used, avail = excluded.avail`,
-		Day(at), u.Total, u.Used(), u.Avail)
+		s.day(at), u.Total, u.Used(), u.Avail)
 	if err != nil {
 		return fmt.Errorf("storing volume usage: %w", err)
 	}
@@ -108,7 +117,7 @@ func (s *Store) ThinHistory(ctx context.Context, now time.Time) error {
 		age    time.Duration
 		bucket int
 	}{{HistoryDailyFor, 7}, {HistoryWeeklyFor, 30}} {
-		before := Day(now.Add(-step.age))
+		before := s.day(now.Add(-step.age))
 		// The bucket size is one of the two constants above, not input.
 		for _, q := range []string{
 			fmt.Sprintf(`DELETE FROM repo_history AS h WHERE h.day < ?1 AND EXISTS (

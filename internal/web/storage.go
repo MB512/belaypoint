@@ -86,7 +86,7 @@ func (s *server) storagePage(w http.ResponseWriter, r *http.Request) {
 	d := storage(rows, s.disk())
 	d.Scanning = s.Scanner.Scanning()
 	if s.History != nil {
-		now := time.Now()
+		now := time.Now().In(s.Location)
 		hist, err := s.History.RepoHistory(r.Context(), historyFrom(now))
 		var vol []store.VolumeSample
 		if err == nil {

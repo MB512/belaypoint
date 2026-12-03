@@ -1,5 +1,6 @@
 -- Size history (#9): one sample per repository and per volume per day
--- (day = days since 1970-01-01 UTC), the last measurement of the day wins.
+-- (day = local calendar date in TZ as days since 1970-01-01), the last
+-- measurement of the day wins.
 -- Thinned out with age by ThinHistory.
 CREATE TABLE repo_history (
     repo  TEXT    NOT NULL,
