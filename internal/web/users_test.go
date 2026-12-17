@@ -11,8 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
 	"golang.org/x/crypto/bcrypt"
+
+	"github.com/MB512/belaypoint/internal/repos"
 )
 
 func htpasswdContent(t *testing.T, e *testEnv) string {
