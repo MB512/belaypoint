@@ -19,6 +19,9 @@ The maintainer is an experienced C#/.NET developer (also C, C++, Java) but new
 to Go and to web development. Therefore:
 
 - Prefer boring, idiomatic standard-library solutions over clever ones.
+- **KISS**: prefer the simplest design that covers the actual need. Do not
+  build flexibility "for later" (e.g. multiple schedules per repository, #5,
+  parked) unless a real need appears — possibly before 1.0.
 - When introducing a Go idiom the first time (error wrapping, `defer`,
   goroutines/channels, `context`, small interfaces), add a one-line
   explanation in your summary, ideally with the C#/.NET equivalent. Use C#
