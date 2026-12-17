@@ -18,7 +18,7 @@ with yours:
 ```yaml
 services:
   belaypoint:
-    image: ghcr.io/mb512/belaypoint:dev
+    image: ghcr.io/mb512/belaypoint:0.1
     restart: unless-stopped
     user: "1000:1000"
     environment:
@@ -40,7 +40,8 @@ The log shows a setup code and the fingerprint of the local CA. Open
 it unseals BelayPoint after every restart. Then apply the container
 settings from [Hardening](docs/hardening.md#container).
 
-No release yet: `dev` is built from `master`.
+Releases are tagged `v0.1.0` and published as the image tags `0.1.0`,
+`0.1` and `latest`; `dev` is built from `master`.
 
 ## Features
 
