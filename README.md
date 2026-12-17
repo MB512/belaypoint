@@ -61,6 +61,24 @@ No release yet: `dev` is built from `master`.
 - [**Notifications**](docs/notifications.md) through ntfy, plus a
   healthchecks.io ping.
 
+## Limits and guarantees
+
+- **One admin, LAN only.** BelayPoint serves one rest-server on your LAN;
+  connections from outside are dropped before the TLS handshake.
+- **The vault is a cache, not the source of truth.** Repository passwords
+  are encrypted with your admin password and stored in `/config/vault.json`,
+  but the passwords themselves live in your password manager. There is no
+  recovery: a lost admin password means a fresh setup and re-entering every
+  repository password ([vault](docs/vault.md)).
+- **Maintenance can delete backups.** `forget` and `prune` are the only
+  operations that remove data, they run only while BelayPoint is unsealed,
+  and every run is in the job log and the audit log.
+- **No offsite copies yet.** Repositories exist in exactly one place;
+  replicate them yourself (e.g. `restic copy`) until offsite targets land.
+- **Tested end to end in CI:** every push runs the unit tests with `-race`
+  plus an `init → backup → forget → prune → check` cycle against a real
+  restic repository.
+
 ## Documentation
 
 [Configuration](docs/configuration.md) ·

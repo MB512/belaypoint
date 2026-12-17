@@ -265,6 +265,63 @@ func TestRealRestic(t *testing.T) {
 	}
 }
 
+// TestRealResticLifecycle is the end-to-end trust signal: init -> backup ->
+// forget -> prune -> check against a temp repository, through the same CLI
+// the maintenance jobs use. Runs in CI (restic installed there); skipped
+// without restic.
+func TestRealResticLifecycle(t *testing.T) {
+	if _, err := exec.LookPath("restic"); err != nil {
+		t.Skip("restic not installed")
+	}
+	c, err := New(t.TempDir(), time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	pw := []byte("secret password")
+	repo := filepath.Join(t.TempDir(), "repo")
+	var log bytes.Buffer
+	if err := c.run(ctx, repo, pw, []string{"init"}, io.Discard, &log); err != nil {
+		t.Fatalf("init: %v\n%s", err, log.String())
+	}
+	src := t.TempDir()
+	if err := os.WriteFile(filepath.Join(src, "data.txt"), []byte("belaypoint"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 2 {
+		if err := c.run(ctx, repo, pw, []string{"backup", src}, &log, &log); err != nil {
+			t.Fatalf("backup %d: %v\n%s", i, err, log.String())
+		}
+	}
+	if list, err := c.Snapshots(ctx, repo, pw); err != nil || len(list) != 2 {
+		t.Fatalf("snapshots after backups = %d, %v", len(list), err)
+	}
+	// keep-last 1 forgets the first snapshot.
+	log.Reset()
+	results, err := c.Forget(ctx, repo, pw, Policy{Keep: Keep{KeepLast: 1}}, &log)
+	if err != nil {
+		t.Fatalf("forget: %v\n%s", err, log.String())
+	}
+	removed := 0
+	for _, r := range results {
+		for _, g := range r.Groups {
+			removed += len(g.Remove)
+		}
+	}
+	if removed != 1 {
+		t.Errorf("forget removed %d snapshots, want 1\n%s", removed, log.String())
+	}
+	if list, err := c.Snapshots(ctx, repo, pw); err != nil || len(list) != 1 {
+		t.Errorf("snapshots after forget = %d, %v", len(list), err)
+	}
+	if err := c.Prune(ctx, repo, pw, "0%", &log); err != nil {
+		t.Fatalf("prune: %v\n%s", err, log.String())
+	}
+	if err := c.Check(ctx, repo, pw, "1/1", &log); err != nil {
+		t.Fatalf("check --read-data-subset 1/1: %v\n%s", err, log.String())
+	}
+}
+
 // restic016 reports versions before 0.17, which exit with 1 instead of 10
 // for a missing repository.
 func restic016(version string) bool {
