@@ -285,7 +285,11 @@ The overview (#7) answers "is everything OK, and where do I have to act?":
   and locked badges), **maintenance** (last job with result and age, linked
   to its log, and the next scheduled run), last backup (readable age:
   "3 days ago", older ones as month "Oct 2019"), snapshots (with a refresh
-  button) and size.
+  button) and size. **Archived repositories are hidden by default** (#10):
+  the group headers still count them ("5 repositories (4 archives hidden)"),
+  a "Show archives (N)" toggle reveals them via `?archives=1` (no
+  JavaScript, survives reloads and bookmarks), and "Needs attention" lists
+  their problems regardless.
 - Storage statistics (share, files, per-user sums) are on the Storage page.
 
 ### Storage page

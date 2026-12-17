@@ -9,7 +9,9 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
+	"github.com/MB512/belaypoint/internal/repos"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -65,11 +67,19 @@ func TestUsers(t *testing.T) {
 		}
 	}
 
+	if err := e.store.SetRepoUsage(ctx, "alice/main", repos.Usage{Bytes: 3 << 30, Files: 42}, time.Now()); err != nil {
+		t.Fatal(err)
+	}
 	body := getWithCookie(e.h, "/users", cookie).Body.String()
-	for _, want := range []string{"alice", "bob", "alice/main", "ghost/old", "without a user"} {
+	// Aggregates, not the repository list; the count links to the user's
+	// group on the overview. Orphans are still listed by path.
+	for _, want := range []string{"alice", "bob", `href="/#alice"`, "1 repository</a> · 3.0 GiB", "ghost/old", "without a user"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("users page lacks %q", want)
 		}
+	}
+	if strings.Contains(body, "alice/main</a>") || strings.Contains(body, "<code>alice/main</code>") {
+		t.Error("users page still lists the repository names")
 	}
 
 	// Reset: confirmation page, then POST with confirm=yes.

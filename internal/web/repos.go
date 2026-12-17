@@ -83,12 +83,18 @@ type lastJob struct {
 type overviewData struct {
 	Attention []attention
 	Groups    []repoGroup
+	// Hidden is the number of archived repositories, hidden by default
+	// (?archives=1 shows them); the toggle label uses it.
+	Hidden int
 }
 
 type repoGroup struct {
 	Owner string
 	Size  string // sum of the measured repositories
 	Repos []repoRow
+	// Hidden is the group's archived repositories; the group header
+	// counts all repositories and notes how many are hidden.
+	Hidden int
 }
 
 // attention is one line of "Needs attention": the repository, what is
@@ -118,6 +124,7 @@ func (s *server) renderHome(w http.ResponseWriter, r *http.Request, status int, 
 	p := page{
 		Title: "Overview", CSRF: sessionFrom(r.Context()).CSRF, Error: errMsg,
 		Scanning: s.Scanner.Scanning(), JobsAvailable: s.Jobs != nil, Repos: rows,
+		ShowArchives: r.URL.Query().Get("archives") == "1",
 	}
 	_, p.Total = summarize(p.Repos)
 	p.Overview = overview(p.Repos)
@@ -402,7 +409,14 @@ func overview(rows []repoRow) *overviewData {
 		if n := len(d.Groups); n == 0 || d.Groups[n-1].Owner != r.Owner {
 			d.Groups = append(d.Groups, repoGroup{Owner: r.Owner})
 		}
-		d.Groups[len(d.Groups)-1].Repos = append(d.Groups[len(d.Groups)-1].Repos, r)
+		g := &d.Groups[len(d.Groups)-1]
+		g.Repos = append(g.Repos, r)
+		if r.Archived {
+			g.Hidden++
+			d.Hidden++
+		}
+		// Attention covers archived repositories too: hiding is about
+		// the table, not about problems.
 		d.Attention = append(d.Attention, problems(r)...)
 	}
 	// Users sorted by name (the rows come sorted by path, so a user's

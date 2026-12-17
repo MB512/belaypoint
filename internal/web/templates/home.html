@@ -14,11 +14,13 @@
 <p class="allok"><span aria-hidden="true">✓</span> All OK: every repository has a password, its last maintenance succeeded, no stale locks, and every active repository had a backup in the last 7 days.</p>
 {{end}}
 
+{{if .Hidden}}<p>{{if $.ShowArchives}}<a href="/">Hide archives ({{.Hidden}})</a>{{else}}<a href="/?archives=1">Show archives ({{.Hidden}})</a>{{end}}</p>
+{{end}}
 <table class="overview">
 <thead><tr><th>Repository</th><th>Maintenance</th><th>Last backup</th><th class="num">Snapshots</th><th class="num">Size</th></tr></thead>
 {{range .Groups}}<tbody>
-<tr class="group"><th colspan="5" scope="rowgroup"><strong>{{.Owner}}</strong> <span class="muted">{{len .Repos}} {{if eq (len .Repos) 1}}repository{{else}}repositories{{end}} · {{.Size}}</span></th></tr>
-{{range .Repos}}<tr{{if .Missing}} class="missing"{{end}}>
+<tr class="group" id="{{.Owner}}"><th colspan="5" scope="rowgroup"><strong>{{.Owner}}</strong> <span class="muted">{{len .Repos}} {{if eq (len .Repos) 1}}repository{{else}}repositories{{end}}{{if and (not $.ShowArchives) .Hidden}} ({{.Hidden}} {{if eq .Hidden 1}}archive{{else}}archives{{end}} hidden){{end}} · {{.Size}}</span></th></tr>
+{{range .Repos}}{{if or $.ShowArchives (not .Archived)}}<tr{{if .Missing}} class="missing"{{end}}>
 <td>{{if .Missing}}<code>{{.Name}}</code> <span class="badge">missing</span>{{else}}<a href="/repos/view?repo={{.Path}}"><code>{{.Name}}</code></a>{{end}}
 {{if .Archived}}<span class="badge">archive</span>{{end}}
 {{if and .OwnerKey (not .Password)}}<span class="badge" title="The password is kept by the owner">owner's key</span>{{end}}
@@ -32,7 +34,7 @@
 {{if and $.JobsAvailable .Password (not .Missing) (not .Busy)}}<form method="post" action="/repos/snapshots" class="inline"><input type="hidden" name="csrf_token" value="{{$.CSRF}}"><input type="hidden" name="repo" value="{{.Path}}"><button type="submit" class="link small" title="Refresh snapshots">↻</button></form>{{end}}</td>
 <td class="num nowrap">{{if .Size}}<span title="measured {{.Measured}}">{{.Size}}</span>{{else if not .Missing}}…{{end}}</td>
 </tr>
-{{end}}</tbody>
+{{end}}{{end}}</tbody>
 {{end}}
 </table>
 {{end}}

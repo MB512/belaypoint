@@ -237,6 +237,9 @@ type page struct {
 	Overview *overviewData
 	Total    ownerRow
 	Scanning bool
+	// ShowArchives is the ?archives=1 toggle: archived repositories are
+	// hidden from the table by default.
+	ShowArchives bool
 	// users pages
 	Users *usersData
 	// repository password page

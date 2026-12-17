@@ -9,7 +9,8 @@ The **Users** page manages the rest-server's `.htpasswd`:
 - **Reset password** and **Remove**, each after a confirmation. Removing a
   user does not touch its repositories.
 - With `--private-repos` a user can only reach repositories below
-  `/<user>/`; the page shows which repositories belong to each user.
+  `/<user>/`; the page shows how many repositories belong to each user and
+  their total size, linking to the user's group on the overview (#11).
 
 Hashes are bcrypt. Entries with other hash types are kept and marked;
 resetting the password replaces them. Comments in the file are kept.

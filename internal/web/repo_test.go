@@ -358,8 +358,15 @@ func TestArchiveFlag(t *testing.T) {
 	if !strings.Contains(body, "Closed repository") || !strings.Contains(body, `name="archived" value="no"`) {
 		t.Error("repository page does not show the archive state")
 	}
-	if !strings.Contains(getWithCookie(e.h, "/", cookie).Body.String(), `<span class="badge">archive</span>`) {
-		t.Error("overview lacks the archive badge")
+	home := getWithCookie(e.h, "/", cookie).Body.String()
+	if strings.Contains(home, `<span class="badge">archive</span>`) {
+		t.Error("overview shows the archived repository by default")
+	}
+	if !strings.Contains(home, `href="/?archives=1">Show archives (1)`) || !strings.Contains(home, "(1 archive hidden)") {
+		t.Error("overview lacks the show-archives toggle and the hidden count")
+	}
+	if shown := getWithCookie(e.h, "/?archives=1", cookie).Body.String(); !strings.Contains(shown, `<span class="badge">archive</span>`) || !strings.Contains(shown, `href="/">Hide archives (1)`) {
+		t.Error("overview with ?archives=1 lacks the archive badge or the hide toggle")
 	}
 	wantRedirect(t, set("no", "bogus"), "/repos/view?repo=alice%2Fmain&tab=run")
 	if f, _ := e.store.RepoFlags(ctx, "alice/main"); f.Archived {

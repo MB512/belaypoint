@@ -6,7 +6,7 @@ Clients using the old password fail until they are updated (after about 30 secon
 {{else}}
 <p>Remove the user <code>{{.User.Name}}</code>? Clients using it can no longer reach the rest-server
 (after about 30 seconds).</p>
-{{if .User.Repos}}<p>Its repositories are <strong>not</strong> deleted: {{range .User.Repos}}<code>{{.}}</code> {{end}}</p>{{end}}
+{{if .User.Paths}}<p>Its repositories are <strong>not</strong> deleted: {{range .User.Paths}}<code>{{.}}</code> {{end}}</p>{{end}}
 {{end}}
 <form method="post" action="/users/{{.Action}}">
 <input type="hidden" name="csrf_token" value="{{$.CSRF}}">

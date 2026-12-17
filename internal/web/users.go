@@ -20,7 +20,13 @@ type Users interface {
 type userRow struct {
 	Name   string
 	Scheme string
-	Repos  []string
+	// The users page shows aggregates, not the list: repositories have
+	// their own overview. The count links to the user's group there.
+	RepoCount  int
+	Size       string // sum of the measured repositories
+	Unmeasured int    // present repositories without a size yet
+	// Paths lists the repositories on the remove-confirmation page.
+	Paths []string
 }
 
 // usersData is the data of the users pages.
@@ -38,17 +44,35 @@ type usersData struct {
 	Password string
 }
 
+// ownerRepos aggregates the (present) repositories of one user.
+type ownerRepos struct {
+	Paths      []string
+	Bytes      int64
+	Unmeasured int // present repositories without disk usage yet
+}
+
 // reposByOwner maps user names to their (present) repositories.
-func (s *server) reposByOwner(r *http.Request) (map[string][]string, error) {
+func (s *server) reposByOwner(r *http.Request) (map[string]*ownerRepos, error) {
 	list, err := s.Repos.ListRepos(r.Context())
 	if err != nil {
 		return nil, err
 	}
-	out := map[string][]string{}
+	out := map[string]*ownerRepos{}
 	for _, repo := range list {
-		if !repo.Missing {
-			o := repos.Owner(repo.Path)
-			out[o] = append(out[o], repo.Path)
+		if repo.Missing {
+			continue
+		}
+		o := repos.Owner(repo.Path)
+		s := out[o]
+		if s == nil {
+			s = &ownerRepos{}
+			out[o] = s
+		}
+		s.Paths = append(s.Paths, repo.Path)
+		if repo.Usage != nil {
+			s.Bytes += repo.Usage.Bytes
+		} else {
+			s.Unmeasured++
 		}
 	}
 	return out, nil
@@ -73,11 +97,17 @@ func (s *server) renderUsers(w http.ResponseWriter, r *http.Request, status int,
 	}
 	d := &usersData{}
 	for _, u := range users {
-		d.Users = append(d.Users, userRow{Name: u.Name, Scheme: u.Scheme, Repos: byOwner[u.Name]})
+		row := userRow{Name: u.Name, Scheme: u.Scheme}
+		if o := byOwner[u.Name]; o != nil {
+			row.RepoCount = len(o.Paths)
+			row.Size = formatBytes(o.Bytes)
+			row.Unmeasured = o.Unmeasured
+		}
+		d.Users = append(d.Users, row)
 		delete(byOwner, u.Name)
 	}
-	for _, paths := range byOwner {
-		d.Orphans = append(d.Orphans, paths...)
+	for _, o := range byOwner {
+		d.Orphans = append(d.Orphans, o.Paths...)
 	}
 	slices.Sort(d.Orphans)
 	p.Users = d
@@ -138,9 +168,13 @@ func (s *server) confirmUser(action string) http.HandlerFunc {
 		if action == "remove" {
 			title = "Remove user"
 		}
+		user := userRow{Name: name, Scheme: users[i].Scheme}
+		if o := byOwner[name]; o != nil {
+			user.Paths = o.Paths
+		}
 		p := page{Title: title, CSRF: sessionFrom(r.Context()).CSRF, Users: &usersData{
 			Action: action,
-			User:   userRow{Name: name, Scheme: users[i].Scheme, Repos: byOwner[name]},
+			User:   user,
 		}}
 		s.render(w, http.StatusOK, "user-confirm.html", p)
 	}
