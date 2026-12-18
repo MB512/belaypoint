@@ -20,7 +20,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/MB512/belaypoint/internal/atomicfile"
+	"github.com/bit-engineering/belaypoint/internal/atomicfile"
 )
 
 // Password limits for passwords entered by hand. bcrypt uses at most 72

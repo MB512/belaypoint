@@ -19,7 +19,7 @@ services:
 
 - `--append-only`: clients can add snapshots but never delete or rewrite
   them. A compromised client (e.g. a host running
-  [StackBelay](https://github.com/MB512/stackbelay)) cannot destroy its
+  [StackBelay](https://github.com/bit-engineering/stackbelay)) cannot destroy its
   own backups. Retention then happens only through BelayPoint, which works
   on the files directly and never goes through the rest-server.
 - `--private-repos`: each user only reaches repositories below

@@ -15,10 +15,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/MB512/belaypoint/internal/auth"
-	"github.com/MB512/belaypoint/internal/netguard"
-	"github.com/MB512/belaypoint/internal/notify"
-	"github.com/MB512/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/auth"
+	"github.com/bit-engineering/belaypoint/internal/netguard"
+	"github.com/bit-engineering/belaypoint/internal/notify"
+	"github.com/bit-engineering/belaypoint/internal/store"
 )
 
 //go:embed templates/*.html

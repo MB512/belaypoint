@@ -14,10 +14,10 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/MB512/belaypoint/internal/jobs"
-	"github.com/MB512/belaypoint/internal/restic"
-	"github.com/MB512/belaypoint/internal/store"
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/jobs"
+	"github.com/bit-engineering/belaypoint/internal/restic"
+	"github.com/bit-engineering/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 // Jobs queues restic jobs (implemented by *jobs.Manager).

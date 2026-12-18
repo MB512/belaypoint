@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MB512/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/store"
 )
 
 func TestPlan(t *testing.T) {

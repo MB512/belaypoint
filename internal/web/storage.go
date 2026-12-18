@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
-	"github.com/MB512/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/store"
 )
 
 // maxUserSlots is the number of categorical colours (series-1..8 in

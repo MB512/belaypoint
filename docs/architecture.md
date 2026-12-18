@@ -64,7 +64,7 @@ services:
     networks: [tunnel]
 
   belaypoint:
-    image: ghcr.io/mb512/belaypoint:latest
+    image: ghcr.io/bit-engineering/belaypoint:latest
     user: "1000:1000"
     read_only: true
     cap_drop: [ALL]

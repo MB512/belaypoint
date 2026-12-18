@@ -48,7 +48,7 @@ does not match the owner of the repositories. A rest-server without
 
 ## Image
 
-`ghcr.io/mb512/belaypoint`.
+`ghcr.io/bit-engineering/belaypoint`.
 
 | Tag | Meaning |
 |---|---|

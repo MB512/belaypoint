@@ -4,7 +4,7 @@ Self-hosted web app (Go) that manages a
 [restic rest-server](https://github.com/restic/rest-server) from the LAN:
 users in `.htpasswd`, repository maintenance (`forget`, `prune`, `check`,
 stale lock cleanup) on a schedule or by hand. Companion of
-[StackBelay](https://github.com/MB512/stackbelay) (formerly StackVault), whose
+[StackBelay](https://github.com/bit-engineering/stackbelay) (formerly StackVault), whose
 clients write to the rest-server in append-only mode and therefore can never
 delete anything. BelayPoint is the only component that removes backup data,
 so it is built to be hard to reach and to keep repository passwords out of
@@ -49,7 +49,7 @@ exclusive job per repository, globally limited by `BELAYPOINT_MAX_JOBS`.
 
 ## Tech decisions (do not change without discussion)
 
-- Go 1.26+, module `github.com/MB512/belaypoint`
+- Go 1.26+, module `github.com/bit-engineering/belaypoint`
 - Router: `go-chi/chi`; templates: `html/template`; UI: HTMX
 - DB: SQLite via `modernc.org/sqlite` (pure Go, no CGO), embedded SQL migrations
 - Scheduler: `robfig/cron/v3`
@@ -61,7 +61,7 @@ exclusive job per repository, globally limited by `BELAYPOINT_MAX_JOBS`.
   small interface (`restic.Runner`) so job logic is unit-testable with fakes.
 - Logging: `log/slog`. Config: environment variables only (12-factor).
 - Same CI and release workflows as StackBelay (`ci.yml`, `release-dev.yml`
-  -> `ghcr.io/mb512/belaypoint:dev`, `release.yml` on `v*.*.*` tags).
+  -> `ghcr.io/bit-engineering/belaypoint:dev`, `release.yml` on `v*.*.*` tags).
 
 ## Layout
 
@@ -137,7 +137,7 @@ Run `go vet` and `go test ./... -race` before every commit.
 ## Planning and decisions
 
 Plans, features, bugs and discussions about architecture live in
-[GitHub issues](https://github.com/MB512/belaypoint/issues), not in the repo.
+[GitHub issues](https://github.com/bit-engineering/belaypoint/issues), not in the repo.
 Repo files (code, `docs/`, README) describe the current state only: no
 milestones, TODO lists, "planned"/"open" sections or roadmaps. Design
 decisions are recorded in `docs/` as the outcome of the issue discussion

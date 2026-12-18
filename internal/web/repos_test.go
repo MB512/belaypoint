@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 func makeRepo(t *testing.T, root, rel string) string {

@@ -15,10 +15,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/notify"
-	"github.com/MB512/belaypoint/internal/restic"
-	"github.com/MB512/belaypoint/internal/store"
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/notify"
+	"github.com/bit-engineering/belaypoint/internal/restic"
+	"github.com/bit-engineering/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 // fakeSecrets is a vault with plain values.

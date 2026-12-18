@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"unicode/utf8"
 
-	"github.com/MB512/belaypoint/internal/auth"
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/auth"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 // Admin password length in characters (docs/security.md, rule 6).

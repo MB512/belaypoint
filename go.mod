@@ -1,4 +1,4 @@
-module github.com/MB512/belaypoint
+module github.com/bit-engineering/belaypoint
 
 go 1.26.0
 

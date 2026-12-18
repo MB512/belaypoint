@@ -31,7 +31,7 @@ import (
 
 	"golang.org/x/crypto/argon2"
 
-	"github.com/MB512/belaypoint/internal/atomicfile"
+	"github.com/bit-engineering/belaypoint/internal/atomicfile"
 )
 
 // Errors returned by the vault. Callers compare with errors.Is (the Go

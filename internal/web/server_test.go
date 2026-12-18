@@ -15,13 +15,13 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/auth"
-	"github.com/MB512/belaypoint/internal/htpasswd"
-	"github.com/MB512/belaypoint/internal/jobs"
-	"github.com/MB512/belaypoint/internal/notify"
-	"github.com/MB512/belaypoint/internal/restic"
-	"github.com/MB512/belaypoint/internal/store"
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/auth"
+	"github.com/bit-engineering/belaypoint/internal/htpasswd"
+	"github.com/bit-engineering/belaypoint/internal/jobs"
+	"github.com/bit-engineering/belaypoint/internal/notify"
+	"github.com/bit-engineering/belaypoint/internal/restic"
+	"github.com/bit-engineering/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 // fakeVault implements Vault with a plain password.

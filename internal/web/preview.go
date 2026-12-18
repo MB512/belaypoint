@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/restic"
+	"github.com/bit-engineering/belaypoint/internal/restic"
 )
 
 // The forget dry-run display (#8): a headline, then one section per pass

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/config"
+	"github.com/bit-engineering/belaypoint/internal/config"
 )
 
 // TestServeEndToEnd starts the server on a random loopback port, checks

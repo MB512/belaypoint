@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/MB512/belaypoint/internal/notify"
+	"github.com/bit-engineering/belaypoint/internal/notify"
 )
 
 // settingsData is the Settings page.

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/notify"
+	"github.com/bit-engineering/belaypoint/internal/notify"
 )
 
 func TestSettingsPage(t *testing.T) {

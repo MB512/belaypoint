@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/notify"
+	"github.com/bit-engineering/belaypoint/internal/notify"
 )
 
 // Notifications sends notifications (implemented by *notify.Notifier).

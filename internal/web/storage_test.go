@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 func TestStorage(t *testing.T) {

@@ -7,7 +7,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/MB512/belaypoint/internal/restic"
+	"github.com/bit-engineering/belaypoint/internal/restic"
 )
 
 // ErrNotFound is returned for an unknown repository.

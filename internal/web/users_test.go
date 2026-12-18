@@ -13,7 +13,7 @@ import (
 
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 func htpasswdContent(t *testing.T, e *testEnv) string {

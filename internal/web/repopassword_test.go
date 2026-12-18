@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 func TestRepoPassword(t *testing.T) {

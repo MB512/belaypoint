@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/scheduler"
-	"github.com/MB512/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/scheduler"
+	"github.com/bit-engineering/belaypoint/internal/store"
 )
 
 // Plans reads and stores maintenance plans (implemented by *store.Store).

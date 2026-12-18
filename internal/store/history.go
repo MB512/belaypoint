@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 // Thinning of the size history (#9): samples are daily for

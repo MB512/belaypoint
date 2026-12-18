@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/store"
 )
 
 // Size history on the Storage page (#9): growth per user and repository,

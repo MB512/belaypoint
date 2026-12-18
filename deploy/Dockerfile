@@ -16,7 +16,7 @@ RUN go mod download
 COPY cmd ./cmd
 COPY internal ./internal
 RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath \
-      -ldflags "-s -w -X github.com/MB512/belaypoint/internal/buildinfo.Version=${VERSION}" \
+      -ldflags "-s -w -X github.com/bit-engineering/belaypoint/internal/buildinfo.Version=${VERSION}" \
       -o /out/belaypoint ./cmd/belaypoint
 
 # restic from Alpine (local backend only, no network access needed).
@@ -30,7 +30,7 @@ ENV BELAYPOINT_REPOS_DIR=/repos \
 EXPOSE 8443
 LABEL org.opencontainers.image.title="BelayPoint" \
       org.opencontainers.image.description="Manages a restic rest-server from the LAN: htpasswd users, forget, prune, check" \
-      org.opencontainers.image.source="https://github.com/MB512/BelayPoint" \
+      org.opencontainers.image.source="https://github.com/bit-engineering/belaypoint" \
       org.opencontainers.image.licenses="MIT" \
       org.opencontainers.image.version="${VERSION}"
 # No USER here: run the container as the owner of the repository files

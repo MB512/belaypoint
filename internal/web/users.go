@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"slices"
 
-	"github.com/MB512/belaypoint/internal/htpasswd"
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/htpasswd"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 // Users manages the rest-server's users (implemented by *htpasswd.File).

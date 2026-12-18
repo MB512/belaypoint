@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 func TestRepoHistory(t *testing.T) {

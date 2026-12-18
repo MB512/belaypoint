@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/jobs"
-	"github.com/MB512/belaypoint/internal/vault"
+	"github.com/bit-engineering/belaypoint/internal/jobs"
+	"github.com/bit-engineering/belaypoint/internal/vault"
 )
 
 func TestRefreshSnapshots(t *testing.T) {

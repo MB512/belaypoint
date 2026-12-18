@@ -1,7 +1,7 @@
 package web
 
 import (
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 // Thresholds of the disk bar: from DiskLow the meter turns yellow, from

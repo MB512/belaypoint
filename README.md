@@ -18,7 +18,7 @@ with yours:
 ```yaml
 services:
   belaypoint:
-    image: ghcr.io/mb512/belaypoint:0.1
+    image: ghcr.io/bit-engineering/belaypoint:0.1
     restart: unless-stopped
     user: "1000:1000"
     environment:
@@ -89,14 +89,14 @@ Releases are tagged `v0.1.0` and published as the image tags `0.1.0`,
 [Development](docs/development.md)
 
 Planned features, bugs and design discussions:
-[GitHub issues](https://github.com/MB512/belaypoint/issues).
+[GitHub issues](https://github.com/bit-engineering/belaypoint/issues).
 
 ## Related projects
 
 - [restic](https://restic.net): the backup program BelayPoint drives
 - [rest-server](https://github.com/restic/rest-server): the server
   BelayPoint manages
-- [StackBelay](https://github.com/MB512/stackbelay): backs up Docker
+- [StackBelay](https://github.com/bit-engineering/stackbelay): backs up Docker
   Compose stacks to a rest-server in append-only mode, the client-side
   half
 

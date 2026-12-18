@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/repos"
+	"github.com/bit-engineering/belaypoint/internal/repos"
 )
 
 // Repo is a row of the repos table.

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/jobs"
-	"github.com/MB512/belaypoint/internal/store"
+	"github.com/bit-engineering/belaypoint/internal/jobs"
+	"github.com/bit-engineering/belaypoint/internal/store"
 )
 
 func TestValidate(t *testing.T) {

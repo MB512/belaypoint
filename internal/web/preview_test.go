@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/restic"
+	"github.com/bit-engineering/belaypoint/internal/restic"
 )
 
 func TestAxisBands(t *testing.T) {

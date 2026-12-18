@@ -27,7 +27,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/MB512/belaypoint/internal/atomicfile"
+	"github.com/bit-engineering/belaypoint/internal/atomicfile"
 )
 
 // File names inside the TLS directory.
